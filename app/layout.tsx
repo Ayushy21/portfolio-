@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: site.url,
-    siteName: `${site.name} — ${site.role}`,
+    siteName: site.name,
     title: `${site.name} — ${site.role}`,
     description: site.description,
     locale: "en_US",
@@ -58,7 +58,7 @@ export const viewport: Viewport = {
 };
 
 const personSchema = {
-  "@context": "https://schema.org",
+  "@id": `${site.url}/#ayush-yadav`,
   "@type": "Person",
   name: site.name,
   jobTitle: site.role,
@@ -80,6 +80,20 @@ const personSchema = {
     "Python",
     "C++",
     "Full-stack development",
+  ],
+};
+
+const siteSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: site.name,
+      alternateName: "Ayush’s Lab",
+      url: site.url,
+      author: { "@id": personSchema["@id"] },
+    },
+    personSchema,
   ],
 };
 
@@ -118,8 +132,9 @@ export default function RootLayout({
         {children}
         <script
           type="application/ld+json"
-          // Structured data for search engines; content is static and trusted.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(siteSchema).replace(/</g, "\\u003c"),
+          }}
         />
       </body>
     </html>

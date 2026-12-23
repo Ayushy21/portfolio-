@@ -11,7 +11,7 @@ export const site = {
   description:
     "Ayush Yadav is a software engineer in Bengaluru building thoughtful AI systems and full-stack products. Explore CodeSense, Sentinel, and his work in LLM evaluation at Xelron.",
   availability: "Open to AI / LLM Engineering opportunities",
-  url: "https://ayushyadav.dev",
+  url: "https://ayushyadav21.vercel.app",
   email: "ayushyadav893972@gmail.com",
   github: "https://github.com/Ayushy21",
   /** Empty string hides every LinkedIn link instead of rendering a dead one. */

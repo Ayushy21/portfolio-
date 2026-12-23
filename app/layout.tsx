@@ -1,38 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Inter,
-  JetBrains_Mono,
-  Space_Grotesk,
-  Instrument_Serif,
-} from "next/font/google";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/dm-sans";
+import "@fontsource/pixelify-sans/latin-700.css";
 import { site } from "@/data/site";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  variable: "--font-mono-code",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500"],
-});
-
-const display = Space_Grotesk({
-  variable: "--font-display",
-  subsets: ["latin"],
-  display: "swap",
-});
-const serif = Instrument_Serif({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  display: "swap",
-});
+import "./workbench.css";
+import "./motion.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -80,8 +53,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f5ef",
-  colorScheme: "light",
+  themeColor: "#fff9e9",
+  colorScheme: "light dark",
 };
 
 const personSchema = {
@@ -116,17 +89,32 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${mono.variable} ${display.variable} ${serif.variable}`}
-    >
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        {/* Scroll reveals need JS to trigger; without it, show everything. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{const root=document.documentElement;if(localStorage.getItem('ayush:theme')==='night')root.dataset.theme='night';if(localStorage.getItem('ayush:motion')==='off')root.dataset.motion='off'}catch{}",
+          }}
+        />
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}.node{color:var(--color-mute)}`}</style>
+          <style>{`
+            .nav-tools, .machine, .switches, .view-mode, .copy-email-wrap,
+            .trail > :not(noscript), .robot, .cat { display: none !important }
+            .nav-links { display: flex !important; position: static; flex-wrap: wrap; gap: 12px; border: 0; padding: 0 }
+            .station { display: block }
+            .project-info[hidden] { display: block; margin-top: 30px }
+            @media(max-width: 800px) {
+              .navigation { height: auto; flex-wrap: wrap; padding: 10px 0 }
+              .nav-links { box-shadow: none; gap: 10px }
+              .nav-links a { border: 0; font-size: 13px; padding: 4px 0 }
+              .site-header { position: relative }
+              .mobile-resume { display: none }
+            }
+          `}</style>
         </noscript>
       </head>
-      <body className="antialiased">
+      <body>
         {children}
         <script
           type="application/ld+json"

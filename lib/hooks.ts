@@ -135,6 +135,10 @@ export function useActiveSection(ids: string[]) {
       for (const section of sections) {
         if (section.getBoundingClientRect().top <= anchor) current = section.id;
       }
+      // A short final section cannot always reach the reading line.
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        current = sections[sections.length - 1].id;
+      }
       setActiveId(current);
     };
 

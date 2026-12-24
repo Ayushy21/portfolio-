@@ -30,6 +30,9 @@ Build before type-checking on a fresh clone so Next.js can generate its route ty
 
 ## Explore the workshop
 
+- Open **Ask Byte** in the lower right, or choose voice or chat from the robot’s menu. Ask about Ayush’s experience, education, résumé, skills, or any featured project. Follow up with “What was it built with?” or “Next project.”
+- Byte matches questions to 21 prepared English replies in the browser. The transcript stays in memory for up to 30 turns and clears when you reset or reload. Text replies are silent until you choose Listen or enable automatic voice replies. A microphone question turns on voice replies unless you explicitly muted them.
+- On supported browsers, tapping the microphone starts a single speech recognition session. The browser may use its own online speech service. Closing Byte, switching tabs, or pressing Cancel stops listening. The portfolio has no speech upload endpoint or API key.
 - Select the robot to meet Byte, the monitor for CodeSense, the dish for Sentinel, the balloon for contact details or the cat to pet it.
 - Use the header controls to change themes, pause motion and turn on optional sounds. Theme and motion preferences persist locally. System reduced motion takes priority.
 - The six demos run in the browser. CodeSense tests a sample function before and after a patch. Sentinel demonstrates aggregation with three sample weights. Chat uses scripted replies. VedaAI uses sample questions, and the DPI Engine simulates traffic with three fictional sites.
@@ -39,6 +42,7 @@ Build before type-checking on a fresh clone so Next.js can generate its route ty
 
 ## Content and assets
 
+- The floating assistant lives in `components/portfolio/ByteAssistant.tsx` and `useByteVoice.ts`. `lib/byte.ts` maps questions to answers and `public/byte/` holds the matching Sound recordings. Keep the wording in sync with each MP3 when updating an answer.
 - `app/page.tsx` composes the site. `app/globals.css` contains the responsive layouts and theme variables. `app/workbench.css` styles the project selector and new demos, and `app/motion.css` handles the workshop animations and motion controls.
 - `components/portfolio/Workshop.tsx`, `Workbench.tsx`, `Demos.tsx`, `MoreDemos.tsx` and `FieldNotes.tsx` contain the interactions. Navigation and sound live in `components/navigation/Navbar.tsx`.
 - `data/portfolio.ts` holds the featured projects and skills. Each project ID matches a demo in `Workbench.tsx` and an icon in `Pixel.tsx`. Older case studies in `data/projects.ts` are not published on this page.

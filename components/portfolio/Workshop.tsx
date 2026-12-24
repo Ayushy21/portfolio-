@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   Download,
   Mail,
+  Mic,
   X,
 } from "lucide-react";
 import { selectedProjects, type ProjectId } from "@/data/portfolio";
@@ -15,6 +16,7 @@ import { site } from "@/data/site";
 import { Github, Linkedin } from "./BrandIcons";
 import { Pixel } from "./Pixel";
 import { Workbench } from "./Workbench";
+import { ByteAssistant } from "./ByteAssistant";
 
 export function Workshop() {
   const [selection, setSelection] = useState<ProjectId>("codesense");
@@ -25,6 +27,7 @@ export function Workshop() {
   }
   const [pats, setPats] = useState(0);
   const guide = useRef<HTMLDialogElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!pats) return;
@@ -215,6 +218,16 @@ export function Workshop() {
             <Pixel name="bot" />
             <h2 id="guide-title">I’m Byte!</h2>
             <p>Welcome to Ayush’s lab. What would you like to try?</p>
+            <button
+              className="button primary byte-invite"
+              data-mute
+              onClick={() => {
+                guide.current?.close();
+                launcher.current?.click();
+              }}
+            >
+              Ask me by voice or chat <Mic />
+            </button>
             {selectedProjects.map(({ guide: label, id }) => (
               <a
                 className="button"
@@ -237,6 +250,7 @@ export function Workshop() {
         list={list}
         toggleList={() => setList(!list)}
       />
+      <ByteAssistant launcher={launcher} select={select} />
     </>
   );
 }

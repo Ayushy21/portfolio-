@@ -6,6 +6,7 @@ import { site } from "@/data/site";
 import "./globals.css";
 import "./workbench.css";
 import "./motion.css";
+import "./byte.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -113,7 +114,7 @@ export default function RootLayout({
         />
         <noscript>
           <style>{`
-            .nav-tools, .machine, .switches, .view-mode, .copy-email-wrap,
+            .nav-tools, .machine, .switches, .view-mode, .copy-email-wrap, .byte-launch,
             .trail > :not(noscript), .robot, .cat { display: none !important }
             .nav-links { display: flex !important; position: static; flex-wrap: wrap; gap: 12px; border: 0; padding: 0 }
             .station { display: block }

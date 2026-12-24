@@ -2,16 +2,31 @@
 
 Ayush Yadav’s software engineering portfolio, built with the Next.js 16 App Router, React 19 and TypeScript. The interactive workshop and project list share a single page.
 
+**Live portfolio:** [ayushyadav21.vercel.app](https://ayushyadav21.vercel.app/)
+
 ## Local development
 
 Use Node.js 20.9 or later.
 
 ```sh
+git clone https://github.com/Ayushy21/portfolio-.git
+cd portfolio-
 npm ci
 npm run dev
 ```
 
-Visit http://localhost:3000. Run `npm run lint`, `npm run typecheck` and `npm run build` separately. The build refreshes the Next.js types. Use `npm start` for a production preview.
+Visit http://localhost:3000. No API credentials are needed for the six built-in browser demos.
+
+Before sharing a new deployment, stop the dev server and run:
+
+```sh
+npm run lint
+npm run build
+npm run typecheck
+npm start
+```
+
+Build before type-checking on a fresh clone so Next.js can generate its route types. `npm start` serves the production build; open the URL it prints.
 
 ## Explore the workshop
 
@@ -27,7 +42,7 @@ Visit http://localhost:3000. Run `npm run lint`, `npm run typecheck` and `npm ru
 - `app/page.tsx` composes the site. `app/globals.css` contains the responsive layouts and theme variables. `app/workbench.css` styles the project selector and new demos, and `app/motion.css` handles the workshop animations and motion controls.
 - `components/portfolio/Workshop.tsx`, `Workbench.tsx`, `Demos.tsx`, `MoreDemos.tsx` and `FieldNotes.tsx` contain the interactions. Navigation and sound live in `components/navigation/Navbar.tsx`.
 - `data/portfolio.ts` holds the featured projects and skills. Each project ID matches a demo in `Workbench.tsx` and an icon in `Pixel.tsx`. Older case studies in `data/projects.ts` are not published on this page.
-- `data/site.ts` contains social links, email, résumé path and canonical URL. Check the domain before publishing. `data/experience.ts` and `data/achievements.ts` supply career and coding details.
+- `data/site.ts` contains social links, email, résumé path and canonical URL. The canonical deployment URL is currently `https://ayushyadav21.vercel.app`; keep it consistent with the metadata, sitemap and robots routes before publishing. `data/experience.ts` and `data/achievements.ts` supply career and coding details.
 - `public/` contains the résumé PDF and original generated WebP artwork. The character and campus are illustrative. Keep day and night images aligned with each other and the percentage-based workshop controls.
 - Fonts are bundled through Fontsource. The pixel graphics in `components/portfolio/Pixel.tsx` are shared with `app/icon.tsx` and `lib/og.tsx`.
 

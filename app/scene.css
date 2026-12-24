@@ -1,0 +1,341 @@
+/* Each animated detail is placed in the same coordinates as the panorama. */
+.atmosphere,
+.sky-glow,
+.precipitation,
+.hand-motion,
+.stretch,
+.dish-motion,
+.robot-motion {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.atmosphere {
+  overflow: hidden;
+  --workshop: url("/workshop-day.webp");
+}
+[data-theme="night"] .atmosphere {
+  --workshop: url("/workshop-night.webp");
+}
+.weather {
+  position: absolute;
+  right: 2.5%;
+  top: 5%;
+  z-index: 2;
+  width: 38px;
+  height: 37px;
+}
+.weather span {
+  position: absolute;
+  right: 120%;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.weather:is(:hover, :focus-visible, :active) span {
+  opacity: 1;
+}
+[data-scene="Sunrise"] .sky-glow {
+  background: linear-gradient(
+    170deg,
+    #ff909885,
+    #ffda8c4a 46%,
+    transparent 74%
+  );
+}
+[data-scene="Sunset"] .sky-glow {
+  background: linear-gradient(
+    168deg,
+    #9c69de6b,
+    #ff8c747d 34%,
+    #ffac4936 55%,
+    transparent 80%
+  );
+}
+[data-theme="night"] .sky-glow {
+  opacity: 0.37;
+}
+[data-scene="Rain"] .sky-glow {
+  background: #384e722b;
+}
+.little-cloud {
+  position: absolute;
+  left: 32%;
+  top: 6%;
+  opacity: 0.56;
+  width: 7.5%;
+  height: 4.6%;
+  background: #fffef6;
+  clip-path: polygon(
+    0 100%,
+    0 70%,
+    12% 70%,
+    12% 50%,
+    25% 50%,
+    25% 20%,
+    35% 20%,
+    35% 0,
+    60% 0,
+    60% 20%,
+    72% 20%,
+    72% 55%,
+    87% 55%,
+    87% 74%,
+    100% 74%,
+    100% 100%
+  );
+  animation: cloudway 46s ease-in-out infinite alternate;
+}
+[data-theme="night"] .little-cloud {
+  opacity: 0.1;
+}
+.precipitation {
+  container-type: size;
+}
+.precipitation i {
+  width: 4px;
+  height: 4px;
+  position: absolute;
+  top: -4%;
+  background: #fff;
+  opacity: 0.78;
+  animation: fall-weather linear infinite;
+}
+[data-scene="Rain"] .precipitation i {
+  height: 12px;
+  width: 2px;
+  opacity: 0.45;
+  rotate: 12deg;
+}
+[data-scene="Snow"] .precipitation i:nth-child(3n) {
+  width: 3px;
+  height: 3px;
+  opacity: 0.5;
+}
+@keyframes fall-weather {
+  to {
+    translate: -7cqw 106cqh;
+  }
+}
+@keyframes cloudway {
+  to {
+    translate: 240% -60%;
+  }
+}
+.wings {
+  position: absolute;
+  display: flex;
+  gap: 2px;
+  left: 46%;
+  bottom: 13%;
+  animation: fly-by 13s ease-in-out infinite alternate;
+}
+.wings i {
+  width: 6px;
+  height: 8px;
+  background: #ffa425;
+  box-shadow:
+    0 0 0 1.8px #47303f,
+    0 5px #ff742f;
+  rotate: -24deg;
+  animation: flutter 0.22s steps(3) infinite alternate;
+  transform-origin: right;
+}
+.wings i + i {
+  rotate: 24deg;
+  transform-origin: left;
+}
+[data-theme="night"] .wings {
+  height: 5px;
+  width: 5px;
+  background: #ffec88;
+  box-shadow: 0 0 10px 4px #ffd447ab;
+}
+[data-theme="night"] .wings i,
+[data-scene="Rain"] .wings,
+[data-scene="Snow"] .wings {
+  display: none;
+}
+@keyframes flutter {
+  to {
+    scale: 0.18 0.85;
+  }
+}
+@keyframes fly-by {
+  30% {
+    translate: -5vw 4vh;
+  }
+  57% {
+    translate: 1vw -3vh;
+  }
+  to {
+    translate: 9vw -1vh;
+  }
+}
+.hand-motion,
+.stretch,
+.dish-motion,
+.robot-motion {
+  background: var(--workshop) center / 100% 100% no-repeat;
+}
+.hand-motion {
+  clip-path: polygon(
+    70.8% 63.7%,
+    71.35% 63.35%,
+    71.8% 62.6%,
+    72.6% 62.6%,
+    73.2% 63.6%,
+    73.2% 64.6%,
+    71.7% 65.2%,
+    71% 65.6%
+  );
+  animation: typing 2.3s steps(2) infinite;
+}
+@keyframes typing {
+  0%,
+  12%,
+  27%,
+  51%,
+  74%,
+  100% {
+    translate: 0;
+  }
+  6%,
+  19%,
+  45%,
+  66% {
+    translate: 0 -0.38%;
+  }
+}
+.dish-motion {
+  clip-path: polygon(
+    72.8% 25%,
+    72.8% 21%,
+    73.6% 17.5%,
+    75% 14.8%,
+    74% 12.4%,
+    75.5% 10.3%,
+    76.3% 12.5%,
+    79.5% 8.9%,
+    82% 8.6%,
+    83% 10%,
+    83% 15%,
+    82% 18.8%,
+    80% 23%,
+    77% 26%,
+    74% 26%
+  );
+  transform-origin: 78.4% 23%;
+  animation: scan-sky 13s steps(8) infinite;
+}
+@keyframes scan-sky {
+  0%,
+  35%,
+  75%,
+  100% {
+    rotate: 0deg;
+  }
+  44%,
+  66% {
+    rotate: 3deg;
+  }
+}
+.robot-motion {
+  clip-path: polygon(
+    56.1% 66%,
+    57% 64%,
+    59% 64%,
+    60.7% 66%,
+    61% 69.5%,
+    59.5% 70.4%,
+    57% 70.4%,
+    56% 69%
+  );
+  animation: peek 8s steps(4) infinite;
+}
+@keyframes peek {
+  0%,
+  55%,
+  80%,
+  100% {
+    translate: 0;
+  }
+  60%,
+  75% {
+    translate: 0.16% -0.32%;
+  }
+}
+.stretch {
+  clip-path: polygon(
+    76.5% 75.5%,
+    76.5% 73.9%,
+    77% 71%,
+    78% 71.9%,
+    79% 71%,
+    79.5% 72%,
+    81.1% 71.2%,
+    82% 73%,
+    82% 75.5%
+  );
+  transform-origin: 79.4% 75.2%;
+  animation: cat-stretch 1.65s steps(7);
+}
+@keyframes cat-stretch {
+  0%,
+  100% {
+    scale: 1;
+  }
+  25%,
+  70% {
+    scale: 1.14 1.3;
+  }
+}
+@media (max-width: 800px) {
+  .weather {
+    right: 5%;
+    top: 11%;
+    width: 35px;
+    height: 34px;
+  }
+  .little-cloud {
+    display: none;
+  }
+  .precipitation,
+  .sky-glow {
+    mask-image: linear-gradient(transparent, #000 18%);
+  }
+}
+@media (max-width: 550px) {
+  .weather {
+    right: 3.5%;
+  }
+  .cat .purr {
+    white-space: normal;
+    min-width: 105px;
+    text-align: center;
+  }
+}
+@media (max-width: 800px) {
+  :root:not([data-theme="night"]) .hero:has([data-scene="Sunset"]) {
+    background: linear-gradient(#b2b7ed, #ecbfb2 57%, var(--sky));
+  }
+  :root:not([data-theme="night"]) .hero:has([data-scene="Sunrise"]) {
+    background: linear-gradient(#e7b4ca, #ffdfbd 57%, var(--sky));
+  }
+  :root:not([data-theme="night"]) .hero:has([data-scene="Rain"]) {
+    background: #89bfe7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .precipitation {
+    display: none;
+  }
+}
+[data-motion="off"] .precipitation {
+  display: none;
+}

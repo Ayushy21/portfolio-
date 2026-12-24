@@ -36,7 +36,7 @@ const questions = [
   },
 ];
 
-export function QuizDemo() {
+export function QuizDemo({ onComplete }: { onComplete: () => void }) {
   const [topic, setTopic] = useState(0);
   const [answer, setAnswer] = useState<number | null>(null);
   const item = questions[topic];
@@ -72,7 +72,10 @@ export function QuizDemo() {
         {item.choices.map((choice, i) => (
           <button
             key={choice}
-            onClick={() => setAnswer(i)}
+            onClick={() => {
+              setAnswer(i);
+              if (i === item.correct) onComplete();
+            }}
             aria-pressed={answer === i}
             data-result={
               answer === null
@@ -124,7 +127,7 @@ function frame(row: number, column: number) {
   };
 }
 
-export function ComparisonDemo() {
+export function ComparisonDemo({ onComplete }: { onComplete: () => void }) {
   const [scene, setScene] = useState(scenes[0]);
   const [reference, setReference] = useState(false);
   const [split, setSplit] = useState(45);
@@ -165,7 +168,10 @@ export function ComparisonDemo() {
           max="100"
           value={split}
           aria-valuetext={`${split}% input, ${100 - split}% ${right}`}
-          onChange={(event) => setSplit(event.target.valueAsNumber)}
+          onChange={(event) => {
+            setSplit(event.target.valueAsNumber);
+            onComplete();
+          }}
         />
       </div>
       <p>
@@ -199,7 +205,7 @@ export function ComparisonDemo() {
 
 const streams = ["docs.test", "video.test", "chat.test"];
 
-export function TraceDemo() {
+export function TraceDemo({ onComplete }: { onComplete: () => void }) {
   const [blocked, setBlocked] = useState<string | null>(streams[1]);
   const [run, setRun] = useState(0);
   const filtered = blocked ? 1 : 0;
@@ -253,7 +259,12 @@ export function TraceDemo() {
           : "Three packets ready to trace."}
       </p>
       <div className="controls">
-        <button onClick={() => setRun(run + 1)}>
+        <button
+          onClick={() => {
+            setRun(run + 1);
+            onComplete();
+          }}
+        >
           {run ? (
             <>
               <RotateCcw /> Replay

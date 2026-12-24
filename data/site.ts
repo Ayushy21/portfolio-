@@ -17,6 +17,7 @@ export const site = {
   /** Empty string hides every LinkedIn link instead of rendering a dead one. */
   linkedin: "https://www.linkedin.com/in/ayushy1345/",
   leetcode: "https://leetcode.com/u/Ayush_Yadav1345/",
+  codeforces: "https://codeforces.com/profile/ayushyadav1345",
   geeksforgeeks: "https://www.geeksforgeeks.org/profile/ayushyadahhni",
   resume: "/Ayush-Yadav-Resume.pdf",
 } as const;

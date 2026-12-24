@@ -1,4 +1,6 @@
 import { selectedProjects, type ProjectId } from "../data/portfolio";
+import { rankProjects, pitch } from "./recommend";
+import { architecture } from "../data/lab";
 
 // Each key also names its matching recording in public/byte.
 export const replies = {
@@ -41,7 +43,12 @@ export const replies = {
 } as const;
 
 export type Topic = keyof typeof replies;
-export type Answer = { topic: Topic; project?: ProjectId };
+export type Answer = {
+  topic: Topic;
+  project?: ProjectId;
+  insight?: string;
+  compare?: ProjectId[];
+};
 
 const projectNames: Record<ProjectId, RegExp> = {
   codesense:
@@ -113,8 +120,52 @@ export function answerQuestion(question: string, previous?: ProjectId): Answer {
   const mentioned = selectedProjects.filter((project) =>
     projectNames[project.id].test(q),
   );
-  if (mentioned.length > 1) return { topic: "projects" };
+  if (mentioned.length > 1)
+    return { topic: "projects", compare: mentioned.map((p) => p.id) };
   const id = mentioned[0]?.id;
+  const recommend =
+    /\b(recommend\w*|best|strongest|flagship|suggest\w*|which (one|project)|start with|where (should|do) i start|pick one|showcase for|what should i (try|see|look|explore))\b/.test(
+      q,
+    );
+  const ranked = rankProjects(q);
+  const role =
+    /\b(roles?|hiring|recruit\w*|position|looking for|interested in|jobs?|engineer|developer|what about|how about)\b/.test(
+      q,
+    );
+  const wantsDemo =
+    /\b(projects?|demos?|examples?|sample|show me|what did he build)\b/.test(q);
+  const focus = id ?? previous;
+  if (
+    focus &&
+    /\b(architecture|how (does|did) (it|this|that|the)|how it works|pipeline|under the hood|tell me more|design|walk me through|how was it built|explain it|challenges?|trade offs?|why (it|this|that)|why this one|what makes)\b/.test(
+      q,
+    ) &&
+    !/\b(where|education|experience|intern|job|contact|other project)\b/.test(
+      q,
+    ) &&
+    (!ranked.length || ranked[0] === focus || id)
+  ) {
+    const p = selectedProjects.find((p) => p.id === focus)!;
+    const detail = /challenge|trade off/.test(q)
+      ? p.details[2].text
+      : /why |what makes/.test(q)
+        ? pitch[focus]
+        : architecture[focus].map(([title]) => title).join(" → ") +
+          ". " +
+          p.details[1].text;
+    return { topic: id ?? "stack", project: focus, insight: detail };
+  }
+  if (
+    !id &&
+    !/\b(contact|e ?mail|resume|cv|salary|available|availability|open to|college|internship|where did|best way|reach|linkedin|github|where is)\b/.test(
+      q,
+    ) &&
+    (!q.includes("experience") || recommend || wantsDemo) &&
+    (recommend || (ranked.length && (wantsDemo || role)) || (role && wantsDemo))
+  ) {
+    const project = ranked[0] ?? "codesense";
+    return { topic: project, project, insight: pitch[project] };
+  }
   if (
     !id &&
     /\bwho (built|created|made|designed)\b/.test(q) &&
@@ -134,7 +185,12 @@ export function answerQuestion(question: string, previous?: ProjectId): Answer {
   ) {
     return { topic: "stack", project: id ?? previous };
   }
-  if (id) return { topic: id, project: id };
+  if (id)
+    return {
+      topic: id,
+      project: id,
+      insight: recommend ? pitch[id] : undefined,
+    };
   if (
     previous &&
     /\b(next|another|different)( one| project| demo)?$|\b(next|another|different) (one|project|demo)\b/.test(
@@ -155,6 +211,27 @@ export function answerQuestion(question: string, previous?: ProjectId): Answer {
   ) {
     return { topic: "stack", project: previous };
   }
+  if (
+    previous &&
+    /\b(what else|any alternatives|similar|other options|another like|second choice)\b/.test(
+      q,
+    )
+  ) {
+    const related: Record<ProjectId, ProjectId> = {
+      codesense: "sentinel",
+      sentinel: "light",
+      light: "sentinel",
+      veda: "codesense",
+      dpi: "sentinel",
+      chat: "veda",
+    };
+    const project = related[previous];
+    return { topic: project, project, insight: pitch[project] };
+  }
   const match = topics.find(([, pattern]) => pattern.test(q));
+  if (!match && ranked.length) {
+    const project = ranked[0];
+    return { topic: project, project, insight: pitch[project] };
+  }
   return { topic: match?.[0] ?? "unknown" };
 }

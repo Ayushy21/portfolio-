@@ -7,6 +7,8 @@ import "./globals.css";
 import "./workbench.css";
 import "./motion.css";
 import "./byte.css";
+import "./lab.css";
+import "./scene.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -115,9 +117,11 @@ export default function RootLayout({
         <noscript>
           <style>{`
             .nav-tools, .machine, .switches, .view-mode, .copy-email-wrap, .byte-launch,
-            .trail > :not(noscript), .robot, .cat { display: none !important }
+            .trail > :not(noscript), .robot, .cat, .weather, .collection, .quick-actions button, .flow-caption button, .sync-note { display: none !important }
             .nav-links { display: flex !important; position: static; flex-wrap: wrap; gap: 12px; border: 0; padding: 0 }
             .station { display: block }
+            .github-grid, .trophy-detail { display: none }
+            .shelf button { pointer-events: none }
             .project-info[hidden] { display: block; margin-top: 30px }
             @media(max-width: 800px) {
               .navigation { height: auto; flex-wrap: wrap; padding: 10px 0 }

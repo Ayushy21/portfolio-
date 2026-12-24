@@ -1,7 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Tour } from "./Tour";
+import { Scene } from "./Scene";
 import {
   ArrowDown,
   ArrowDownRight,
@@ -9,6 +12,7 @@ import {
   Download,
   Mail,
   Mic,
+  Play,
   X,
 } from "lucide-react";
 import { selectedProjects, type ProjectId } from "@/data/portfolio";
@@ -21,10 +25,35 @@ import { ByteAssistant } from "./ByteAssistant";
 export function Workshop() {
   const [selection, setSelection] = useState<ProjectId>("codesense");
   const [list, setList] = useState(false);
-  function select(id: ProjectId) {
+  const [tour, setTour] = useState(false);
+  const tourButton = useRef<HTMLButtonElement>(null);
+  const stopTour = useCallback(() => {
+    setTour(false);
+    tourButton.current?.focus({ preventScroll: true });
+  }, []);
+  const select = useCallback((id: ProjectId) => {
     setSelection(id);
     setList(false);
-  }
+    const url = new URL(location.href);
+    url.searchParams.set("project", id);
+    url.hash = "work";
+    history.replaceState(null, "", url);
+  }, []);
+  useEffect(() => {
+    function restore() {
+      const id = new URLSearchParams(location.search).get("project");
+      setSelection(
+        selectedProjects.find((p) => p.id === id)?.id ?? "codesense",
+      );
+      setList(false);
+    }
+    const frame = requestAnimationFrame(restore);
+    window.addEventListener("popstate", restore);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("popstate", restore);
+    };
+  }, []);
   const [pats, setPats] = useState(0);
   const guide = useRef<HTMLDialogElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -91,6 +120,13 @@ export function Workshop() {
             >
               <Mail size={23} />
             </a>
+            <span className="quick-actions">
+              <Link href="/recruiter">Recruiter view</Link>
+              <button ref={tourButton} onClick={() => setTour(true)}>
+                <Play size={15} />
+                60s tour
+              </button>
+            </span>
           </div>
         </div>
         <div className="panorama">
@@ -112,6 +148,7 @@ export function Workshop() {
             loading="eager"
             fetchPriority="low"
           />
+          <Scene pats={pats} />
           <a
             href="#contact"
             className="target balloon"
@@ -183,7 +220,8 @@ export function Workshop() {
                   <Pixel name="heart" />
                   <Pixel name="heart" />
                 </span>
-                {pats > 2 ? "Prrrr!" : "Purrr"} <Pixel name="heart" />
+                {pats > 2 ? "Byte says I’m the boss!" : "Purrr"}{" "}
+                <Pixel name="heart" />
               </span>
             ) : (
               <span className="sleep">
@@ -250,6 +288,7 @@ export function Workshop() {
         list={list}
         toggleList={() => setList(!list)}
       />
+      {tour && <Tour select={select} close={stopTour} />}
       <ByteAssistant launcher={launcher} select={select} />
     </>
   );

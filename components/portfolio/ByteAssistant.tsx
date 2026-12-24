@@ -22,6 +22,7 @@ import { experience } from "@/data/experience";
 import { answerQuestion, replies, type Answer, type Topic } from "@/lib/byte";
 import { Pixel } from "./Pixel";
 import { useByteVoice } from "./useByteVoice";
+import { inferIntent } from "@/lib/local-intent";
 
 type Message = Answer & { id: number; question: string };
 const initial: Message = { id: 0, question: "", topic: "welcome" };
@@ -41,7 +42,7 @@ const sections: Partial<Record<Topic, [string, string]>> = {
   skills: ["View toolkit", "engineering"],
   experience: ["See experience", "experience"],
   education: ["About Ayush", "about"],
-  achievements: ["Coding milestones", "about"],
+  achievements: ["Coding milestones", "stats"],
   campus: ["Campus photo", "about"],
 };
 
@@ -66,6 +67,8 @@ export function ByteAssistant({ select, launcher }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
+  const pending = useRef<AbortController | null>(null);
+  const [thinking, setThinking] = useState(false);
   const [messages, setMessages] = useState<Message[]>([initial]);
   const [draft, setDraft] = useState("");
   // Voice questions get spoken answers by default. Typed questions stay quiet.
@@ -75,13 +78,52 @@ export function ByteAssistant({ select, launcher }: Props) {
 
   useEffect(() => {
     const node = log.current;
-    if (node) node.scrollTop = node.scrollHeight;
+    const answer = node
+      ?.querySelectorAll(".byte-answer")
+      .item(messages.length - 1);
+    if (node && answer) {
+      // Reveal the beginning of long answers on small screens.
+      node.scrollTop +=
+        answer.getBoundingClientRect().top -
+        node.getBoundingClientRect().top -
+        12;
+    }
   }, [messages, voice.listening, voice.notice]);
 
-  function submit(raw: string, spoken = false, explicit?: Answer) {
+  useEffect(() => () => pending.current?.abort(), []);
+
+  function cancelPending() {
+    pending.current?.abort();
+    pending.current = null;
+    setThinking(false);
+  }
+
+  async function submit(raw: string, spoken = false, explicit?: Answer) {
     const question = raw.trim();
     if (!question) return;
-    const answer = explicit ?? answerQuestion(question, last.project);
+    cancelPending();
+    let answer = explicit ?? answerQuestion(question, last.project);
+    if (answer.topic === "unknown" && "LanguageModel" in window) {
+      const controller = new AbortController();
+      pending.current = controller;
+      setThinking(true);
+      voice.stop();
+      const timer = window.setTimeout(() => controller.abort(), 3200);
+      answer = await Promise.race([
+        inferIntent(question, last, controller.signal),
+        new Promise<Answer>((resolve) =>
+          controller.signal.addEventListener(
+            "abort",
+            () => resolve({ topic: "unknown" }),
+            { once: true },
+          ),
+        ),
+      ]);
+      window.clearTimeout(timer);
+      if (pending.current !== controller) return;
+      cancelPending();
+      if (!dialog.current?.open || document.hidden) return;
+    }
     const id = nextId.current++;
     if (autoVoice ?? spoken) voice.play(answer.topic, id);
     else voice.stop();
@@ -93,6 +135,7 @@ export function ByteAssistant({ select, launcher }: Props) {
   }
 
   function reset() {
+    cancelPending();
     voice.stop();
     setMessages([initial]);
     setDraft("");
@@ -108,12 +151,28 @@ export function ByteAssistant({ select, launcher }: Props) {
     close();
   }
 
-  function links({ topic, project }: Answer) {
+  function links({ topic, project, insight, compare }: Answer) {
     const item = selectedProjects.find((p) => p.id === project);
     const section = sections[topic];
+    if (compare)
+      return (
+        <>
+          {selectedProjects
+            .filter((p) => compare.includes(p.id))
+            .map((p) => (
+              <p className="byte-stack" key={p.id}>
+                <a className="byte-email" href={"/projects/" + p.id}>
+                  {p.label} ↗
+                </a>{" "}
+                {p.description}
+              </p>
+            ))}
+        </>
+      );
     if (item)
       return (
         <>
+          {insight && <p className="byte-stack">{insight}</p>}
           {topic === "stack" && (
             <p className="byte-stack">
               {item.name} · {item.stack.join(" · ")}
@@ -123,6 +182,9 @@ export function ByteAssistant({ select, launcher }: Props) {
             <a href="#work" onClick={() => openProject(item.id)} data-mute>
               Try {item.label}
               <ArrowUpRight />
+            </a>
+            <a href={"/projects/" + item.id} data-mute>
+              Architecture <ArrowUpRight />
             </a>
             <a
               href={item.source}
@@ -200,6 +262,9 @@ export function ByteAssistant({ select, launcher }: Props) {
             <a href="#contact" onClick={close} data-mute>
               Contact section <ArrowUpRight />
             </a>
+            <a href="/recruiter" data-mute>
+              Recruiter view <ArrowUpRight />
+            </a>
           </div>
         </>
       );
@@ -235,6 +300,8 @@ export function ByteAssistant({ select, launcher }: Props) {
   const prompts = last.project
     ? [
         ...(last.topic !== "stack" ? ["Tech stack"] : []),
+        "How does it work?",
+        "Similar project",
         "Next project",
         "All projects",
       ]
@@ -243,7 +310,14 @@ export function ByteAssistant({ select, launcher }: Props) {
       : last.topic === "experience"
         ? ["Skills", "Education", "Achievements", "Résumé"]
         : last.topic === "projects"
-          ? ["Experience", "Skills", "Contact"]
+          ? [
+              "AI role",
+              "Full-stack role",
+              "Systems role",
+              "Experience",
+              "Skills",
+              "Contact",
+            ]
           : ["Skills", "Projects", "Experience", "Résumé", "Contact"].filter(
               (p) => answerQuestion(p).topic !== last.topic,
             );
@@ -275,7 +349,10 @@ export function ByteAssistant({ select, launcher }: Props) {
         className="byte-dialog"
         aria-labelledby="byte-title"
         onCancel={voice.stop}
-        onClose={voice.stop}
+        onClose={() => {
+          cancelPending();
+          voice.stop();
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) close();
         }}
@@ -300,6 +377,7 @@ export function ByteAssistant({ select, launcher }: Props) {
               data-mute
               type="button"
               aria-label="Automatic voice replies"
+              disabled={thinking}
               aria-pressed={!!autoVoice}
               title={autoVoice ? "Mute voice replies" : "Hear every reply"}
               onClick={() => {
@@ -389,18 +467,19 @@ export function ByteAssistant({ select, launcher }: Props) {
               </div>
             )}
             <div className="byte-prompts">
-              {(last.id === 0 ? ["Skills", "Résumé", "GitHub"] : prompts).map(
-                (text) => (
-                  <button
-                    key={text}
-                    type="button"
-                    data-mute
-                    onClick={() => submit(text)}
-                  >
-                    {text}
-                  </button>
-                ),
-              )}
+              {(last.id === 0
+                ? ["Best AI project", "Skills", "Résumé", "GitHub"]
+                : prompts
+              ).map((text) => (
+                <button
+                  key={text}
+                  type="button"
+                  data-mute
+                  onClick={() => submit(text)}
+                >
+                  {text}
+                </button>
+              ))}
             </div>
           </div>
           <form
@@ -411,7 +490,9 @@ export function ByteAssistant({ select, launcher }: Props) {
             }}
           >
             <div className="byte-status" role="status">
-              {voice.listening ? (
+              {thinking ? (
+                "Matching your question on this device…"
+              ) : voice.listening ? (
                 <>
                   <Bars />
                   <span>{voice.partial || "Listening… Ask a question."}</span>
@@ -430,6 +511,7 @@ export function ByteAssistant({ select, launcher }: Props) {
               {voice.canListen && (
                 <button
                   className="square primary byte-mic"
+                  disabled={thinking}
                   type="button"
                   data-mute
                   aria-label={
@@ -453,14 +535,14 @@ export function ByteAssistant({ select, launcher }: Props) {
                 autoComplete="off"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                readOnly={voice.listening}
+                readOnly={voice.listening || thinking}
               />
               <button
                 className="square byte-send"
                 data-mute
                 type="submit"
                 aria-label="Send question"
-                disabled={!draft.trim() || voice.listening}
+                disabled={!draft.trim() || voice.listening || thinking}
               >
                 <Send />
               </button>

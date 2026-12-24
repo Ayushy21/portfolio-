@@ -23,6 +23,16 @@ Start with a fresh page so each demo is reset. No external AI service or databas
 | Low Light | Select Village then Flowers, drag divider, toggle Reference | Saved PSNR changes from 15.27 dB to 26.05 dB; divider moves and comparison switches from model output to reference. |
 | DPI Engine | With video.test selected by default, run trace; deselect it and run again | First run: 2 forwarded, 1 filtered; second run: 3 forwarded, 0 filtered. This is fictional sample traffic. |
 
+## Lab tour and portfolio pages
+
+- [ ] Pause and resume the 60-second tour, move through all five stops and close with Escape.
+- [ ] Complete all six demos and reload. The stars and trophy remain on the same browser.
+- [ ] Refresh `/?project=sentinel#work` and verify the Sentinel demo. Try each architecture stage on all six project pages, open all three notes and follow the demo links.
+- [ ] Open the recruiter overview on mobile and check the résumé, email, project and profile links.
+- [ ] Open Stats, select a contest and inspect the profile links. Simulate missing profile data and confirm the résumé fallback labels.
+- [ ] Ask Byte which AI project a recruiter should try, then ask how it works and switch to a full-stack role. Expect CodeSense, its architecture, then Real-Time Chat.
+- [ ] Check that weather presets and cat interactions work in both themes. Under reduced motion the effects should stay still.
+
 ## Accessibility and navigation
 
 - [ ] Tab through controls and activate the Byte dialog, choose a project, reopen the dialog, and close with Escape. Make sure focus remains usable.

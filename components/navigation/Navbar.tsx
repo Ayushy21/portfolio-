@@ -20,6 +20,8 @@ const links = [
   { id: "work", label: "Projects" },
   { id: "experience", label: "Experience" },
   { id: "about", label: "About" },
+  { id: "stats", label: "Stats" },
+  { id: "notes", label: "Notes" },
   { id: "contact", label: "Contact" },
 ];
 const sections = links.map((link) => link.id);
@@ -202,6 +204,13 @@ export function Navbar() {
               {label}
             </a>
           ))}
+          <a
+            href="/recruiter"
+            className="mobile-resume"
+            onClick={() => setOpen(false)}
+          >
+            Recruiter view
+          </a>
           <a
             href={site.resume}
             download

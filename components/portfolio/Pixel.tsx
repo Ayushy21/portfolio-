@@ -1,4 +1,21 @@
 const sprites = {
+  trophy: [
+    "  ############  ",
+    "  #wyyyyyyyyo#  ",
+    "###wyyyyyyyyo###",
+    "#y#wyyyooyyyo#y#",
+    "#y#yyoo##ooyo#y#",
+    "#o#yyyo##oyyo#o#",
+    " ##oyyyoyyyo### ",
+    "   #oyyyyyyo#   ",
+    "    ##oooo##    ",
+    "      #yo#      ",
+    "     ##yo##     ",
+    "    #yyyyyo#    ",
+    "   ##########   ",
+    "   #ss####ss#   ",
+    "   ##########   ",
+  ],
   codesense: [
     " ################ ",
     "#wwwwwwwwwwwwwwww#",

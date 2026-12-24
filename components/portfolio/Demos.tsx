@@ -30,7 +30,7 @@ function check(patched: boolean) {
   });
 }
 
-export function CodeDemo() {
+export function CodeDemo({ onComplete }: { onComplete: () => void }) {
   const [patched, setPatched] = useState(false);
   const [results, setResults] = useState<ReturnType<typeof check>>();
   const passed = results?.every((result) => result.pass);
@@ -99,7 +99,11 @@ export function CodeDemo() {
         ) : (
           <button
             data-fanfare={patched || undefined}
-            onClick={() => setResults(check(patched))}
+            onClick={() => {
+              const results = check(patched);
+              setResults(results);
+              if (results.every((test) => test.pass)) onComplete();
+            }}
           >
             <Play /> {patched ? "Rerun tests" : "Run tests"}
           </button>
@@ -111,7 +115,7 @@ export function CodeDemo() {
 
 const updates = [0.36, 0.57, 0.93];
 
-export function SentinelDemo() {
+export function SentinelDemo({ onComplete }: { onComplete: () => void }) {
   const [online, setOnline] = useState([true, true, true]);
   const [merged, setMerged] = useState(false);
   const active = updates.filter((_, i) => online[i]);
@@ -173,7 +177,13 @@ export function SentinelDemo() {
             <RotateCcw /> Reset network
           </button>
         ) : (
-          <button onClick={() => setMerged(true)} data-fanfare>
+          <button
+            onClick={() => {
+              setMerged(true);
+              onComplete();
+            }}
+            data-fanfare
+          >
             Merge updates <ArrowRight />
           </button>
         )}
@@ -197,7 +207,7 @@ function reply(message: string) {
   return replies[0];
 }
 
-export function ChatDemo() {
+export function ChatDemo({ onComplete }: { onComplete: () => void }) {
   const [messages, setMessages] = useState([
     "Hi! I’m Byte. Ask me about Ayush or his projects.",
   ]);
@@ -241,6 +251,7 @@ export function ChatDemo() {
           ).trim();
           if (!message || waiting) return;
           setMessages([...messages, message]);
+          onComplete();
           form.reset();
         }}
       >

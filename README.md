@@ -30,6 +30,12 @@ Build before type-checking on a fresh clone so Next.js can generate its route ty
 
 ## Explore the workshop
 
+- **Recruiter view** opens a printable [overview](https://ayushyadav21.vercel.app/recruiter). **60s tour** visits five stops with pause, previous, next and close controls.
+- Each cartridge has a shareable workbench URL such as `/?project=sentinel#work` and a dedicated page at `/projects/sentinel`. Each architecture diagram has four selectable stages. `data/lab.ts` supplies the diagrams and engineering notes.
+- Completing a demo saves a star in local storage. Collect all six for a trophy. Tap the weather button to cycle through the scenes. Auto uses the visitor’s local clock and month.
+- The trophy shelf fetches `/api/stats` near the viewport. It reads the public GitHub contribution calendar, LeetCode counts via the public faisalshohag mirror, and Codeforces user info. Responses are cached for an hour on the CDN, or five minutes if a source fails. Missing values fall back to labeled résumé milestones or a link to the original profile.
+- Byte ranks portfolio projects locally using TF-IDF similarity against role examples in `lib/recommend.ts`. Unmatched questions can use an already available browser language model to pick an approved response. It never requests a model download. The recordings cover the prepared reply, with project-specific details in text.
+
 - Open **Ask Byte** in the lower right, or choose voice or chat from the robot’s menu. Ask about Ayush’s experience, education, résumé, skills, or any featured project. Follow up with “What was it built with?” or “Next project.”
 - Byte matches questions to 21 prepared English replies in the browser. The transcript stays in memory for up to 30 turns and clears when you reset or reload. Text replies are silent until you choose Listen or enable automatic voice replies. A microphone question turns on voice replies unless you explicitly muted them.
 - On supported browsers, tapping the microphone starts a single speech recognition session. The browser may use its own online speech service. Closing Byte, switching tabs, or pressing Cancel stops listening. The portfolio has no speech upload endpoint or API key.

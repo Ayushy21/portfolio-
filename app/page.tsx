@@ -1,11 +1,9 @@
 import {
   ArrowUp,
-  ArrowUpRight,
   Download,
   GraduationCap,
   Mail,
   Plus,
-  Trophy,
   Wrench,
 } from "lucide-react";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -17,7 +15,8 @@ import { Pixel } from "@/components/portfolio/Pixel";
 import { Reveal } from "@/components/ui/Reveal";
 import { experience } from "@/data/experience";
 import { toolkit } from "@/data/portfolio";
-import { platforms } from "@/data/achievements";
+import { StatsShelf } from "@/components/portfolio/Stats";
+import { Journal } from "@/components/portfolio/Reading";
 import { site } from "@/data/site";
 
 export default function Home() {
@@ -94,23 +93,7 @@ export default function Home() {
                 </div>
               </Reveal>
             </div>
-            <div className="milestones">
-              <Trophy size={34} />
-              <a href={site.leetcode} target="_blank" rel="noopener noreferrer">
-                <strong>500+</strong> DSA problems <ArrowUpRight />
-              </a>
-              <a href={site.leetcode} target="_blank" rel="noopener noreferrer">
-                <strong>{platforms[1].metricValue}</strong> LeetCode peak{" "}
-                <ArrowUpRight />
-              </a>
-              <span>
-                <strong>{platforms[0].metricValue}</strong> Codeforces
-                Specialist
-              </span>
-              <span>
-                <strong>Alpha</strong> NCC ‘C’ Certificate
-              </span>
-            </div>
+            <StatsShelf />
             <div className="tools" id="engineering">
               <h3>
                 My toolkit<span>.</span>
@@ -137,6 +120,7 @@ export default function Home() {
                 ))}
               </div>
             </div>
+            <Journal />
           </div>
         </section>
         <section

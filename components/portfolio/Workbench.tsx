@@ -7,6 +7,9 @@ import { Github } from "./BrandIcons";
 import { Pixel } from "./Pixel";
 import { CodeDemo, SentinelDemo, ChatDemo } from "./Demos";
 import { ComparisonDemo, QuizDemo, TraceDemo } from "./MoreDemos";
+import Link from "next/link";
+import { Architecture } from "./Architecture";
+import { Collection, useCollection } from "./Collection";
 
 const demos = {
   codesense: CodeDemo,
@@ -15,7 +18,7 @@ const demos = {
   veda: QuizDemo,
   light: ComparisonDemo,
   dpi: TraceDemo,
-} satisfies Record<ProjectId, React.ComponentType>;
+} satisfies Record<ProjectId, React.ComponentType<{ onComplete: () => void }>>;
 
 function Project({
   project,
@@ -26,11 +29,13 @@ function Project({
 }) {
   return (
     <article className="project-info" hidden={hidden}>
-      <span className="eyebrow">
-        {project.date} / {project.category}
-      </span>
-      <h3>{project.name}</h3>
-      <p>{project.description}</p>
+      <header className="project-heading">
+        <span className="eyebrow">
+          {project.date} / {project.category}
+        </span>
+        <h3>{project.name}</h3>
+        <p>{project.description}</p>
+      </header>
       <ul className="skills" aria-label="Technologies">
         {project.stack.map((item) => (
           <li key={item}>{item}</li>
@@ -66,6 +71,15 @@ function Project({
           <Github /> Source code
         </a>
       </div>
+      <Link href={"/projects/" + project.id} className="case-link">
+        Project page <ArrowUpRight size={17} />
+      </Link>
+      <details>
+        <summary>
+          Architecture <Plus />
+        </summary>
+        <Architecture id={project.id} />
+      </details>
       <details>
         <summary>
           Behind the build <Plus />
@@ -90,6 +104,7 @@ type Props = {
 
 export function Workbench({ selection, select, list, toggleList }: Props) {
   const active = selectedProjects.find((project) => project.id === selection)!;
+  const { earned, award } = useCollection();
 
   function shuffle() {
     const others = selectedProjects.filter(
@@ -131,10 +146,15 @@ export function Workbench({ selection, select, list, toggleList }: Props) {
                 aria-pressed={selection === id}
                 onClick={() => select(id)}
                 aria-label={label}
+                aria-describedby={
+                  earned.includes(id) ? "earned-star" : undefined
+                }
               >
                 <span className="cart-art">
                   <Pixel name={id} />
-                  <span>{number}</span>
+                  <span>
+                    {earned.includes(id) ? <Pixel name="star" /> : number}
+                  </span>
                 </span>
                 {label}
               </button>
@@ -156,7 +176,7 @@ export function Workbench({ selection, select, list, toggleList }: Props) {
                   const Demo = demos[id];
                   return (
                     <div className="channel" key={id} hidden={selection !== id}>
-                      <Demo />
+                      <Demo onComplete={() => award(id)} />
                     </div>
                   );
                 })}
@@ -179,6 +199,10 @@ export function Workbench({ selection, select, list, toggleList }: Props) {
             />
           ))}
         </div>
+        <span id="earned-star" hidden>
+          Star collected
+        </span>
+        <Collection earned={earned} />
         <a
           className="text-link more-projects"
           href={site.github + "?tab=repositories"}
